@@ -1,0 +1,15 @@
+// Suspicious Sign-ins: failed burst + risky indicators
+// Target table (real env): SigninLogs
+
+let lookback = 24h;
+let failThreshold = 8;
+SigninLogs
+| where TimeGenerated > ago(lookback)
+| extend User = tostring(UserPrincipalName), IP = tostring(IPAddress), Result = tostring(ResultType)
+| summarize FailedCount = countif(Result != "0"), SuccessCount = countif(Result == "0"),
+            Countries = make_set(tostring(LocationDetails.countryOrRegion), 10),
+            Apps = make_set(tostring(AppDisplayName), 10)
+          by User, IP, bin(TimeGenerated, 1h)
+| where FailedCount >= failThreshold and SuccessCount >= 1
+| project TimeGenerated, User, IP, FailedCount, SuccessCount, Countries, Apps
+| order by FailedCount desc

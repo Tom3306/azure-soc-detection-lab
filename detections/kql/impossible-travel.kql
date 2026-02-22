@@ -1,0 +1,19 @@
+// Impossible travel approximation (same user, country switch in short window)
+// Target table (real env): SigninLogs
+
+let window = 2h;
+let base = SigninLogs
+| where TimeGenerated > ago(24h)
+| project User = tostring(UserPrincipalName), TimeGenerated,
+          Country = tostring(LocationDetails.countryOrRegion), IP = tostring(IPAddress),
+          Result = tostring(ResultType)
+| where Result == "0" and isnotempty(User) and isnotempty(Country);
+base
+| join kind=innerunique (base) on User
+| where TimeGenerated1 < TimeGenerated2
+| where TimeGenerated2 - TimeGenerated1 <= window
+| where Country1 != Country2
+| project User, FirstSeen=TimeGenerated1, FirstCountry=Country1, FirstIP=IP1,
+          SecondSeen=TimeGenerated2, SecondCountry=Country2, SecondIP=IP2,
+          DeltaMinutes = datetime_diff('minute', TimeGenerated2, TimeGenerated1)
+| order by DeltaMinutes asc

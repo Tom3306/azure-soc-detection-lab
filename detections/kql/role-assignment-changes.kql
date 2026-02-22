@@ -1,0 +1,11 @@
+// Privilege escalation monitoring via Azure Activity
+// Target table (real env): AzureActivity
+
+AzureActivity
+| where TimeGenerated > ago(7d)
+| where OperationNameValue has "Microsoft.Authorization/roleAssignments"
+| where ActivityStatusValue =~ "Success"
+| extend Initiator = coalesce(tostring(Caller), tostring(Claims["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/upn"]))
+| project TimeGenerated, SubscriptionId, ResourceGroup, ResourceId,
+          OperationNameValue, ActivitySubstatusValue, Initiator, CallerIpAddress, CorrelationId
+| order by TimeGenerated desc
