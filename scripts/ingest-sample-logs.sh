@@ -5,6 +5,13 @@ BASE_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 SAMPLE_DIR="$BASE_DIR/sample-data"
 OUT_DIR="$SAMPLE_DIR/normalized"
 
+if ! command -v jq >/dev/null 2>&1; then
+  echo "[!] Missing dependency: jq"
+  echo "[i] Install jq and rerun this script."
+  echo "[i] Debian/Ubuntu: sudo apt-get install -y jq"
+  exit 1
+fi
+
 mkdir -p "$OUT_DIR"
 
 echo "[+] Normalizing sample sign-in logs..."
