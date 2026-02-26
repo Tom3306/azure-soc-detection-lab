@@ -1,47 +1,82 @@
-# Project 02: Azure SOC Detection Lab
+# Azure SOC Detection Lab
 
-Practical Azure/SOC detection lab focused on identity, cloud control plane activity, and incident response workflows.
+Portfolio-ready Azure detection engineering lab focused on identity compromise and privilege escalation use cases.
 
-## Goal
-Build a portfolio-ready detection engineering project for Cybersecurity Engineer / SOC Analyst / Azure Cloud Security interviews without requiring paid Azure services.
+This project is designed to be useful in two modes:
+- **Offline mode (default):** run detections against included sample logs locally.
+- **Azure mode (optional):** port the same detection logic into Sentinel/Log Analytics in a free tenant.
 
-## Architecture (portable)
-- **Data sources (mock or real):**
-  - Entra ID sign-in logs
-  - Azure Activity logs (role assignment/admin changes)
-- **Detection layer:** KQL detections in `detections/kql/`
-- **Analytics rules:** mapping detections to severity, triage, and response (`detections/analytics-rules.md`)
-- **IR layer:** analyst playbooks (`incident-response/playbooks.md`)
-- **Data simulation:** local JSON logs + ingest script (`sample-data/`, `scripts/ingest-sample-logs.sh`)
+---
 
-## Repo Structure
-- `docs/azure-hardening-baseline.md` — practical baseline controls
-- `docs/implementation-plan.md` — 2-hour/day build plan
-- `detections/kql/` — starter detections (sign-ins, impossible travel, role changes)
-- `detections/analytics-rules.md` — converting queries to SOC use-cases
-- `incident-response/playbooks.md` — response workflows
-- `sample-data/` — anonymized starter logs
-- `scripts/ingest-sample-logs.sh` — local testing flow
+## What You'll Build
 
-## Setup (no paid Azure required)
-1. Clone repo and open project folder.
-2. Review `sample-data/*.jsonl` and detections in `detections/kql/`.
-3. Run:
-   ```bash
-   chmod +x scripts/ingest-sample-logs.sh
-   ./scripts/ingest-sample-logs.sh
-   ```
-4. Use generated output in `sample-data/normalized/` to validate logic and triage flow.
-5. If you have a free Azure tenant, map the same queries to Sentinel/Log Analytics tables.
+- Practical KQL detections for common cloud attack paths
+- Analytics-rule style mapping (severity, triage, response intent)
+- Incident response playbooks for analyst execution
+- A reproducible local pipeline using anonymized sample data
 
-## Interview Talking Points
-- Built detections around high-value attack paths: identity compromise + privilege escalation.
-- Designed rule logic with tuning guidance to reduce SOC false positives.
-- Created practical playbooks with containment and evidence collection steps.
-- Ensured project is reproducible offline using anonymized sample logs.
-- Structured work like production detection engineering: data assumptions, detection logic, triage, response.
+---
 
-## Optional Next Extensions
-- Add UEBA-style baselines for risky sign-in behavior.
-- Add MITRE ATT&CK mapping per rule.
-- Add CI check for KQL syntax linting and rule metadata completeness.
+## Repository Structure
+
+- `detections/kql/` - KQL detections (sign-ins, impossible travel, role changes)
+- `detections/analytics-rules.md` - rule mapping and SOC use-case guidance
+- `incident-response/playbooks.md` - response workflows and analyst steps
+- `docs/azure-hardening-baseline.md` - baseline hardening checklist
+- `docs/implementation-plan.md` - phased implementation plan
+- `docs/setup.md` - quickstart and setup instructions
+- `sample-data/` - anonymized source logs for local testing
+- `scripts/ingest-sample-logs.sh` - normalization script for test data
+
+---
+
+## Quick Start
+
+See full setup instructions in [`docs/setup.md`](docs/setup.md).
+
+```bash
+git clone https://github.com/Tom3306/azure-soc-detection-lab.git
+cd azure-soc-detection-lab
+chmod +x scripts/ingest-sample-logs.sh
+./scripts/ingest-sample-logs.sh
+```
+
+Normalized outputs are written to:
+
+- `sample-data/normalized/signinlogs.normalized.jsonl`
+- `sample-data/normalized/azureactivity.normalized.jsonl`
+
+---
+
+## Detection Focus Areas
+
+1. **Suspicious Sign-ins**
+   - Repeated failures / risky auth patterns
+2. **Impossible Travel**
+   - Geographically improbable sign-in sequence
+3. **Role Assignment Changes**
+   - Potential privilege escalation in Azure control plane
+
+---
+
+## Interview / Portfolio Value
+
+- Shows detection engineering workflow end-to-end
+- Demonstrates SOC thinking beyond query writing (triage + response)
+- Maps cloud telemetry to realistic threat scenarios
+- Works without paid cloud dependencies
+
+---
+
+## Optional Next Steps
+
+- Add ATT&CK technique mappings per detection
+- Add rule metadata schema validation in CI
+- Add more Entra ID risk detections (MFA manipulation, token abuse)
+- Add dashboard examples for analyst triage
+
+---
+
+## License
+
+For educational and portfolio use. Add a formal license file if publishing beyond personal portfolio scope.
